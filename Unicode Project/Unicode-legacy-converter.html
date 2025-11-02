@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hindi Font Converter</title>
+    <style>
+      /* CSS is kept as is for brevity, focusing on the script update */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(135deg, #cf7539 0%, #5151a5 100%);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "Helvetica Neue", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: rgba(190, 182, 182, 0.95);
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 1000px;
+        overflow: hidden;
+        backdrop-filter: blur(20px);
+      }
+
+      .header {
+        background: linear-gradient(135deg, #1d1d1f 0%, #424245 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 20px;
+      }
+
+      .header h1 {
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        margin-bottom: 8px;
+      }
+
+      .header p {
+        font-size: 14px;
+        opacity: 0.8;
+        letter-spacing: 0.3px;
+      }
+
+      .login-container {
+        position: relative;
+      }
+
+      .login-btn {
+        background: #0071e3;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s ease;
+      }
+
+      .login-btn:hover {
+        background: #0077ed;
+      }
+
+      .login-modal {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+      }
+
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+      }
+
+      .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: #666;
+      }
+
+      .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        min-width: 300px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .form-group label {
+        font-size: 14px;
+        color: #333;
+      }
+
+      .form-group input {
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+      }
+
+      .login-submit {
+        background: #0071e3;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .login-submit:hover {
+        background: #0077ed;
+      }
+
+      .error-message {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+        display: none;
+      }
+
+      .content {
+        padding: 30px;
+      }
+
+      .converter-section {
+        margin-bottom: 30px;
+      }
+
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1d1d1f;
+        margin-bottom: 18px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        opacity: 0.7;
+      }
+
+      .conversion-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 25px;
+      }
+
+      .conversion-box {
+        background: #f5f5f7;
+        border-radius: 8px;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s ease;
+      }
+
+      .conversion-box:hover {
+        border-color: #d0d0d0;
+        background: #fafafa;
+      }
+
+      .box-header {
+        background: #e8e8eb;
+        padding: 12px 16px;
+        border-bottom: 1px solid #d0d0d0;
+      }
+
+      .box-header label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .font-name {
+        color: #666;
+        font-weight: 500;
+      }
+
+      textarea {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-family: "Courier New", monospace;
+        font-size: 14px;
+        resize: none;
+        min-height: 140px;
+        color: #1d1d1f;
+        line-height: 1.6;
+      }
+
+      /* Set specific fonts for legacy textareas for visual validation */
+      #chanakyaOutput,
+      #chanakyaToUnicode {
+        font-family: "Chanakya", "Courier New", monospace;
+      }
+
+      #krutievOutput,
+      #krutievToUnicode {
+        font-family: "Kruti Dev 010", "Courier New", monospace;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        padding: 16px;
+        background: #f5f5f7;
+        border-top: 1px solid #e0e0e0;
+      }
+
+      button {
+        flex: 1;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+
+      .btn-convert {
+        background: #0071e3;
+        color: white;
+      }
+
+      .btn-convert:hover {
+        background: #0077ed;
+        box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
+      }
+
+      .btn-convert:active {
+        background: #0056b3;
+      }
+
+      .btn-copy {
+        background: #e8e8eb;
+        color: #1d1d1f;
+      }
+
+      .btn-copy:hover {
+        background: #d8d8db;
+      }
+
+      .btn-clear {
+        background: #f5f5f7;
+        color: #666;
+        border: 1px solid #d0d0d0;
+      }
+
+      .btn-clear:hover {
+        background: #e8e8eb;
+      }
+
+      .status-message {
+        font-size: 12px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        margin-top: 8px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .status-message.show {
+        opacity: 1;
+      }
+
+      .status-message.success {
+        background: #d1f4d1;
+        color: #006b00;
+        border: 1px solid #a6f0a6;
+      }
+
+      .status-message.info {
+        background: #d6e8ff;
+        color: #003d99;
+        border: 1px solid #99ccff;
+      }
+
+      @media (max-width: 768px) {
+        .conversion-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .header h1 {
+          font-size: 24px;
+        }
+
+        .content {
+          padding: 20px;
+        }
+
+        textarea {
+          min-height: 100px;
+        }
+
+        .button-group {
+          flex-direction: column;
+        }
+      }
+
+      .footer {
+        text-align: center;
+        padding: 20px;
+        border-top: 1px solid #e0e0e0;
+        color: #666;
+        font-size: 12px;
+      }
+
+      .warning {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffc107;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        font-size: 12px;
+      }
+
+      /* Add these new styles before the closing style tag */
+      .header-logo {
+        height: 60px;
+        margin-right: 10px;
+        vertical-align: middle;
+      }
+
+      .header-content {
+        display: flex;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="header-container">
+          <div class="header-content">
+            <img
+              src="D:\WS(Books)\logo.png"
+              alt="Wonderslate Logo"
+              class="header-logo"
+            />
+            <div>
+              <h1>Wonderslate Technologies</h1>
+              <p>Convert between Unicode, Chanakya, and Krutidev010 fonts</p>
+            </div>
+          </div>
+          <div class="login-container">
+            <button class="login-btn" onclick="showLoginModal()">Login</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="modalOverlay"></div>
+      <div class="login-modal" id="loginModal">
+        <button class="close-btn" onclick="closeLoginModal()">&times;</button>
+        <form class="login-form" onsubmit="handleLogin(event)">
+          <h2>Login</h2>
+          <div class="form-group">
+            <label for="userid">User ID</label>
+            <input type="text" id="userid" required />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required />
+          </div>
+          <div class="error-message" id="loginError">Invalid credentials!</div>
+          <button type="submit" class="login-submit">Login</button>
+        </form>
+      </div>
+
+      <div class="content">
+        <div class="warning">
+          ⚠️ <strong>Note:</strong> Achieving 100% accuracy with legacy fonts
+          like Chanakya and Krutidev requires large, complex rule sets. This
+          converter provides an **enhanced character map and logic** for better
+          accuracy, but complex ligatures ($\text{त्र, ज्ञ, श्र}$) may still
+          require manual review.
+        </div>
+
+        <div class="converter-section">
+          <div class="section-title">Unicode ↔ Chanakya</div>
+          <div class="conversion-grid">
+            <div class="conversion-box">
+              <div class="box-header">
+                <label
+                  >Unicode (Input)
+                  <span class="font-name">Devanagari</span></label
+                >
+              </div>
+              <textarea
+                id="unicodeToChanakya"
+                placeholder="Paste Unicode Hindi text here..."
+              ></textarea>
+              <div class="button-group">
+                <button
+                  class="btn-convert"
+                  onclick="handleConvertUnicodeToChanakya()"
+                >
+                  Convert to Chanakya
+                </button>
+                <button
+                  class="btn-clear"
+                  onclick="handleClearField('unicodeToChanakya')"
+                >
+                  Clear
+                </button>
+              </div>
+              <div class="status-message" id="statusUnicodeToChanakya"></div>
+            </div>
+
+            <div class="conversion-box">
+              <div class="box-header">
+                <label
+                  >Chanakya (Output)
+                  <span class="font-name">Legacy Font</span></label
+                >
+              </div>
+              <textarea
+                id="chanakyaOutput"
+                placeholder="Converted Chanakya text will appear here..."
+                readonly
+              ></textarea>
+              <div class="button-group">
+                <button
+                  class="btn-copy"
+                  onclick="handleCopyText('chanakyaOutput')"
+                >
+                  Copy
+                </button>
+                <button
+                  class="btn-clear"
+                  onclick="handleClearField('chanakyaOutput')"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="conversion-grid">
+            <div class="conversion-box">
+              <div class="box-header">
+                <label
+                  >Chanakya (Input)
+                  <span class="font-name">Legacy Font</span></label
+                >
+              </div>
+              <textarea
+                id="chanakyaToUnicode"
+                placeholder="Paste Chanakya text here..."
+              ></textarea>
+              <div class="button-group">
+                <button
+                  class="btn-convert"
+                  onclick="handleConvertChanakyaToUnicode()"
+                >
+                  Convert to Unicode
+                </button>
+                <button
+                  class="btn-clear"
+                  onclick="handleClearField('chanakyaToUnicode')"
+                >
+                  Clear
+                </button>
+              </div>
+              <div class="status-message" id="statusChanakyaToUnicode"></div>
+            </div>
+
+            <div class="conversion-box">
+              <div class="box-header">
+                <label
+                  >Unicode (Output)
+                  <span class="font-name">Devanagari</span></label
+                >
+              </div>
+              <textarea
+                id="unicodeOutputFromChanakya"
+                placeholder="Converted Unicode text will appear here..."
+                readonly
+              ></textarea>
+              <div class="button-group">
+                <button
+                  class="btn-copy"
+                  onclick="handleCopyText('unicodeOutputFromChanakya')"
+                >
+                  Copy
+                </button>
+                <button
+                  class="btn-clear"
+                  onclick="handleClearField('unicodeOutputFromChanakya')"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="converter-section">
+          <div class="section-title">Unicode ↔ Krutidev010</div>
+          <div class="conversion-grid">
+            <div class="conversion-box">
+              <div class="box-header">
+                <label
+                  >Unicode (Input)
+                  <span class="font-name">Devanagari</span></label
+                >
+              </div>
+              <textarea
+                id="unicodeToKrutidev"
+                placeholder="Paste Unicode Hindi text here..."
+              ></textarea>
+              <div class="button-group">
+                <button
+                  class="btn-convert"
+                  onclick="handleConvertUnicodeToKrutidev()"
+                >
+                  Convert to Krutidev
+                </button>
+                <button
+                  class="btn-clear"
+                  onclick="handleClearField('unicodeToKrutidev')"
+                >
+                  Clear
+                </button>
+              </div>
+              <div class="status-message" id="statusUnicodeToKrutidev"></div>
+            </div>
+
+            <div class="conversion-box">
+              <div class="box-header">
+                <label
+                  >Krutidev010 (Output)
+                  <span class="font-name">Legacy Font</span></label
+                >
+              </div>
+              <textarea
+                id="krutievOutput"
+                placeholder="Converted Krutidev text will appear here..."
+                readonly
+              ></textarea>
+              <div class="button-group">
+                <button
+                  class="btn-copy"
+                  onclick="handleCopyText('krutievOutput')"
+                >
+                  Copy
+                </button>
+                <button
+                  class="btn-clear"
+                  onclick="handleClearField('krutievOutput')"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="conversion-grid">
+            <div class="conversion-box">
+              <div class="box-header">
+                <label
+                  >Krutidev010 (Input)
+                  <span class="font-name">Legacy Font</span></label
+                >
+              </div>
+              <textarea
+                id="krutievToUnicode"
+                placeholder="Paste Krutidev text here..."
+              ></textarea>
+              <div class="button-group">
+                <button
+                  class="btn-convert"
+                  onclick="handleConvertKrutievToUnicode()"
+                >
+                  Convert to Unicode
+                </button>
+                <button
+                  class="btn-clear"
+                  onclick="handleClearField('krutievToUnicode')"
+                >
+                  Clear
+                </button>
+              </div>
+              <div class="status-message" id="statusKrutievToUnicode"></div>
+            </div>
+
+            <div class="conversion-box">
+              <div class="box-header">
+                <label
+                  >Unicode (Output)
+                  <span class="font-name">Devanagari</span></label
+                >
+              </div>
+              <textarea
+                id="unicodeOutputFromKrutidev"
+                placeholder="Converted Unicode text will appear here..."
+                readonly
+              ></textarea>
+              <div class="button-group">
+                <button
+                  class="btn-copy"
+                  onclick="handleCopyText('unicodeOutputFromKrutidev')"
+                >
+                  Copy
+                </button>
+                <button
+                  class="btn-clear"
+                  onclick="handleClearField('unicodeOutputFromKrutidev')"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p>
+          © 2025 Hindi Font Converter | For production use, integrate with
+          dedicated conversion libraries
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // --- CHANAKYA MAPPING (ENHANCED - Still simplified, but more comprehensive) ---
+      // Chanakya uses a different QWERTY layout than Krutidev
+      const chanakyaToUnicodeMap = {
+        Q: "क",
+        W: "ङ्ह",
+        E: "थ",
+        R: "क्र",
+        T: "ञ",
+        Y: "ट्ट",
+        U: "ृ", // Ri matra
+        I: "द्ध",
+        O: "क्ष",
+        P: "क",
+
+        // --- Row 2 (ASDFG) - Shifted Keys (Uppercase) ---
+        A: "॰",
+        S: "स्",
+        D: "छ",
+        F: "क्र",
+        G: "त",
+        H: "॥",
+        J: "ट्ठ",
+        K: "्य",
+        L: "त्र",
+        ":": "=", // Colon key (shifted) maps to '='
+
+        // --- Row 3 (ZXCVB) - Shifted Keys (Uppercase) ---
+        Z: "ै", // Ai matra
+        X: "ढ्ह",
+        C: "ल",
+        V: "ट्ञ",
+        B: "ज्ञ",
+        N: "क्ष्",
+        M: "<",
+        "<": ">", // Comma key (shifted) maps to '>'
+        ">": "?", // Period key (shifted) maps to '?'
+        "?": "?", // Slash key (shifted) maps to '?'
+
+        // --- Row 4 (QWERTY) - Unshifted Keys (Lowercase) ---
+        q: "ड",
+        w: "ठ",
+        e: "त्",
+        r: "त्",
+        t: "छ्",
+        y: "ो", // O matra
+        u: "ं", // Anusvara
+        i: "द्ध",
+        o: "श",
+        p: "श्र",
+
+        // --- Row 5 (ASDFG) - Unshifted Keys (Lowercase) ---
+        a: "ड्ड",
+        s: "इ", // Independent I
+        d: "त्",
+        f: "ड़",
+        g: "द",
+        h: "ढ्ह",
+        j: "दृ",
+        k: "श्य",
+        l: "घ",
+        ";": ";", // Semicolon key maps to ';'
+
+        // --- Number Row (Digits and Special Characters) ---
+        1: "1",
+        2: "2",
+        3: "3",
+        4: "4",
+        5: "5",
+        6: "6",
+        7: "7",
+        8: "8",
+        9: "9",
+        0: "0",
+
+        // --- Number Row (Shifted/Special Characters) ---
+        "!": "!",
+        "@": "श्र",
+        "#": "स",
+        $: ":",
+        "%": "त्न",
+        "^": "त्",
+        "&": "व्ह",
+        "*": "×",
+        "(": "(",
+        ")": ")",
+      };
+
+      const unicodeToChanakyaMap = {};
+      for (const key in chanakyaToUnicodeMap) {
+        // Avoid creating a reverse map for multi-character values (like 'ट्ट') or punctuation
+        // as this requires complex Unicode-to-Legacy syllable decomposition which is not possible here.
+        if (
+          chanakyaToUnicodeMap[key].length === 1 ||
+          chanakyaToUnicodeMap[key].match(/^[a-zA-Z]$/)
+        ) {
+          unicodeToChanakyaMap[chanakyaToUnicodeMap[key]] = key;
+        }
+      }
+
+      // --- KRUTIDEV MAPPING (ENHANCED - Same as previous revision) ---
+      const krutidevToUnicodeMap = {
+        "!": "!", // 1
+        "@": "ँ", // 2
+        "/": "्र", // 2 (Shift + 2 often gives '्र' in Krutidev)
+        "#": "रू", // 3
+        रु: "रु", // 3 (Often used for lowercase/unshifted 'ru')
+        $: "₹", // 4
+        "+": "ः", // 4
+        "%": "%", // 5
+        ":": "ॅ", // 5
+        "^": "ॅ", // 6
+        "&": "त्र", // 7
+        "-": "ऋ", // 7
+        "*": "*", // 8
+        "(": "(", // 9
+        ")": ")", // 0
+        द: "द्ध", // 0 (Shift + 0 gives 'द्ध')
+        ढ: "ड्ड", // - (Hyphen)
+        "्": "।", // = (Equals, often gives Danda)
+        त्र: "त्र", // = (Shift + Equals)
+        "+": "+", // +
+        "|": "।", // \ (Pipe/Backslash)
+        "?": "?", // ? (Question mark)
+
+        // --- QWERTY Row (Shifted/Uppercase) ---
+        Q: "फ",
+        W: "ङ",
+        E: "ऐ",
+        R: "र",
+        T: "ट",
+        Y: "य",
+        U: "ऊ",
+        I: "ई",
+        O: "औ",
+        P: "प",
+        "{": "च", // [ (Left bracket)
+        "}": "छ", // ] (Right bracket)
+        छ: "ड़", // . (Shift + .)
+
+        // --- QWERTY Row (Unshifted/Lowercase) ---
+        q: "ो",
+        w: "ौ",
+        e: "म",
+        r: "त",
+        t: "छ",
+        y: "ज",
+        u: "ु",
+        i: "ि",
+        o: "ो",
+        p: "व",
+        p: "प",
+        "[": "च",
+        "]": "ख",
+        ".": ".",
+
+        // --- ASDFG Row (Shifted/Uppercase) ---
+        A: "आ",
+        S: "स्", // Not a full character, often a placeholder
+        D: "द्",
+        F: "फ्",
+        G: "ग्",
+        H: "ह",
+        J: "ज",
+        K: "क्र",
+        L: "ल",
+        ":": "र्", // : (Colon, often Reph)
+        "ँ": "ँ", // " (Quote, often Chandrabindu)
+        र: "र", // ' (Apostrophe, often 'r' character)
+
+        // --- ASDFG Row (Unshifted/Lowercase) ---
+        a: "ा", // AA matra
+        s: "े", // E matra
+        d: "क",
+        f: "ी", // EE matra
+        g: "ह",
+        h: "अ", // A (independent vowel)
+        j: "र",
+        k: "ी", // EE matra (duplicate, common in some layouts)
+        l: "स",
+        ";": "य", // ; (Semicolon)
+        "'": "ष", // ' (Apostrophe)
+
+        // --- ZXCVB Row (Shifted/Uppercase) ---
+        Z: "झ",
+        X: "घ",
+        C: "ध",
+        V: "ट",
+        B: "भ",
+        N: "ण",
+        M: "ड़",
+        "<": "ञ", // < (Comma, shifted)
+        ">": "त्र", // > (Period, shifted)
+        "?": "ज्ञ", // ? (Slash, shifted)
+
+        // --- ZXCVB Row (Unshifted/Lowercase) ---
+        z: "ा", // AA matra
+        x: "ग",
+        c: "द",
+        v: "ब",
+        b: "अ",
+        n: "न",
+        m: "ं", // Anusvara
+        ",": "ए", // , (Comma)
+        ".": "ए", // . (Period)
+        "/": "ध", // / (Slash)
+
+        // --- Digits ---
+        1: "!",
+        2: "@",
+        3: "#",
+        4: "$",
+        5: "%",
+        6: "^",
+        7: "&",
+        8: "*",
+        9: "(",
+        0: ")",
+      };
+
+      const krutdevToUnicodeMap = krutidevToUnicodeMap; // Keep reference clear
+      const unicodeToKrutidevMap = {};
+      for (const key in krutidevToUnicodeMap) {
+        if (
+          krutidevToUnicodeMap[key].length === 1 ||
+          krutidevToUnicodeMap[key].match(/^[a-zA-Z]$/)
+        ) {
+          unicodeToKrutidevMap[krutidevToUnicodeMap[key]] = key;
+        }
+      }
+
+      // --- CORE CONVERSION LOGIC (MODIFIED TO HANDLE BOTH LEGACY FONTS) ---
+
+      // Function to convert Krutidev/Chanakya to Unicode, handling Virama/Halant
+      function convertLegacyToUnicode(legacyText, mapping) {
+        let unicodeText = "";
+        let inputText = legacyText;
+
+        // 1. Krutidev-specific pre-processing (remains for Krutidev)
+        if (mapping === krutdevToUnicodeMap) {
+          inputText = inputText
+            .replace(/\~/g, "Z")
+            .replace(/\=/g, "z")
+            .replace(/\}/g, "x")
+            .replace(/Ö/g, "Ù")
+            .replace(/\+/g, "Ø")
+            .replace(/}/g, "Ù");
+        }
+
+        // 2. Main character mapping and ligature logic
+        for (let i = 0; i < inputText.length; i++) {
+          let char = inputText[i];
+          let nextChar = inputText[i + 1];
+          let mappedChar = mapping[char];
+
+          // Logic for the Virama (Halant)
+          // This is the CRUCIAL part for legacy fonts
+          let viramaKey = mapping === chanakyaToUnicodeMap ? "j" : "a";
+
+          if (char === viramaKey && unicodeText.length > 0) {
+            // Check if the character before the virama is a consonant
+            let lastChar = unicodeText[unicodeText.length - 1];
+            let isConsonant = lastChar >= "\u0915" && lastChar <= "\u0939"; // Devanagari Consonant Range
+
+            if (isConsonant) {
+              // Append the Virama to the preceding character to create a half-consonant
+              unicodeText += "्"; // U+094D is the Devanagari Virama (Halant)
+            } else {
+              // If it's not a consonant (e.g., a space, punctuation, or vowel), treat the key as a normal character if mapped
+              unicodeText += mappedChar || char;
+            }
+          } else if (mappedChar) {
+            unicodeText += mappedChar;
+          } else {
+            // Fallback for unmapped characters (spaces, English letters, etc.)
+            unicodeText += char;
+          }
+        }
+
+        // 3. Post-processing (Reph/Rakar simplification for Krutidev)
+        if (mapping === krutdevToUnicodeMap) {
+          unicodeText = unicodeText
+            .replace(/र्(.)/g, "$1\u0930\u094d")
+            .replace(/्र/g, "\u094d\u0930");
+        }
+
+        return unicodeText;
+      }
+
+      // Simple character-per-character conversion (used for Unicode -> Legacy)
+      function convertSimple(text, mapping) {
+        let result = "";
+        for (let i = 0; i < text.length; i++) {
+          result += mapping[text[i]] || text[i];
+        }
+        return result;
+      }
+
+      // --- HANDLER FUNCTIONS ---
+
+      function showStatus(elementId, message, type) {
+        const el = document.getElementById(elementId);
+        if (el) {
+          el.textContent = message;
+          el.className = "status-message show " + type;
+          setTimeout(function () {
+            el.classList.remove("show");
+          }, 3000);
+        }
+      }
+
+      function handleConvertUnicodeToChanakya() {
+        const input = document.getElementById("unicodeToChanakya").value;
+        if (!input.trim()) {
+          showStatus(
+            "statusUnicodeToChanakya",
+            "Please enter Unicode text",
+            "info"
+          );
+          return;
+        }
+        const output = convertSimple(input, unicodeToChanakyaMap);
+        document.getElementById("chanakyaOutput").value = output;
+        showStatus(
+          "statusUnicodeToChanakya",
+          "Converted successfully (Enhanced Map)!",
+          "success"
+        );
+      }
+
+      function handleConvertChanakyaToUnicode() {
+        const input = document.getElementById("chanakyaToUnicode").value;
+        if (!input.trim()) {
+          showStatus(
+            "statusChanakyaToUnicode",
+            "Please enter Chanakya text",
+            "info"
+          );
+          return;
+        }
+        // Use the enhanced legacy conversion logic
+        const output = convertLegacyToUnicode(input, chanakyaToUnicodeMap);
+        document.getElementById("unicodeOutputFromChanakya").value = output;
+        showStatus(
+          "statusChanakyaToUnicode",
+          "Converted successfully (Enhanced Logic Applied)!",
+          "success"
+        );
+      }
+
+      function handleConvertUnicodeToKrutidev() {
+        const input = document.getElementById("unicodeToKrutidev").value;
+        if (!input.trim()) {
+          showStatus(
+            "statusUnicodeToKrutidev",
+            "Please enter Unicode text",
+            "info"
+          );
+          return;
+        }
+        // Unicode to Krutidev uses simple map
+        const output = convertSimple(input, unicodeToKrutidevMap);
+        document.getElementById("krutievOutput").value = output;
+        showStatus(
+          "statusUnicodeToKrutidev",
+          "Converted successfully (Simplified)!",
+          "success"
+        );
+      }
+
+      function handleConvertKrutievToUnicode() {
+        const input = document.getElementById("krutievToUnicode").value;
+        if (!input.trim()) {
+          showStatus(
+            "statusKrutievToUnicode",
+            "Please enter Krutidev text",
+            "info"
+          );
+          return;
+        }
+        // Use the enhanced legacy conversion logic
+        const output = convertLegacyToUnicode(input, krutdevToUnicodeMap);
+        document.getElementById("unicodeOutputFromKrutidev").value = output;
+        showStatus(
+          "statusKrutievToUnicode",
+          "Converted successfully (Enhanced Logic Applied)!",
+          "success"
+        );
+      }
+
+      function handleCopyText(elementId) {
+        const text = document.getElementById(elementId).value;
+        if (!text.trim()) {
+          alert("Nothing to copy!");
+          return;
+        }
+        navigator.clipboard
+          .writeText(text)
+          .then(function () {
+            alert("Copied to clipboard!");
+          })
+          .catch(function () {
+            // Fallback for older browsers
+            document.getElementById(elementId).select();
+            document.execCommand("copy");
+            alert("Copied to clipboard!");
+          });
+      }
+
+      function handleClearField(elementId) {
+        document.getElementById(elementId).value = "";
+      }
+
+      // --- LOGIN HANDLING ---
+
+      function showLoginModal() {
+        document.getElementById("modalOverlay").style.display = "block";
+        document.getElementById("loginModal").style.display = "block";
+      }
+
+      function closeLoginModal() {
+        document.getElementById("modalOverlay").style.display = "none";
+        document.getElementById("loginModal").style.display = "none";
+        document.getElementById("loginError").style.display = "none";
+        document.getElementById("userid").value = "";
+        document.getElementById("password").value = "";
+      }
+
+      function handleLogin(event) {
+        event.preventDefault();
+
+        const userid = document.getElementById("userid").value;
+        const password = document.getElementById("password").value;
+
+        if (userid === "wonderslate" && password === "technologies") {
+          alert("Login successful!");
+          closeLoginModal();
+          document.querySelector(".login-btn").textContent =
+            "Welcome, " + userid;
+          document.querySelector(".login-btn").onclick = null;
+        } else {
+          document.getElementById("loginError").style.display = "block";
+        }
+      }
+
+      // Close modal when clicking outside
+      document
+        .getElementById("modalOverlay")
+        .addEventListener("click", closeLoginModal);
+    </script>
+  </body>
+</html>
